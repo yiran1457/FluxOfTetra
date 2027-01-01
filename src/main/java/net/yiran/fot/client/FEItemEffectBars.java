@@ -1,6 +1,6 @@
 package net.yiran.fot.client;
 
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.yiran.fot.Config;
 import net.yiran.fot.common.FEItemEffects;
 import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
@@ -12,14 +12,15 @@ import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
 
 public class FEItemEffectBars {
     public static void onClientSetup(FMLClientSetupEvent event) {
-        var levelStatGetter = new StatGetterEffectLevel(FEItemEffects.FE_STORE);
-        addStatBar(new GuiStatBar(
-                        0, 0, 59,
-                        getEffectDesc(FEItemEffects.FE_STORE),
-                        0, 1, false, false, false, levelStatGetter,
-                        LabelGetterBasic.integerLabel, new TooltipGetterFormatInt(getEffectTooltip(FEItemEffects.FE_STORE), levelStatGetter, Config.forgeEnergy2Durability.get())
-                ));
-
+        event.enqueueWork(() -> {
+            var levelStatGetter = new StatGetterEffectLevel(FEItemEffects.FE_STORE);
+            addStatBar(new GuiStatBar(
+                    0, 0, 59,
+                    getEffectDesc(FEItemEffects.FE_STORE),
+                    0, 1, false, false, false, levelStatGetter,
+                    LabelGetterBasic.integerLabel, new TooltipGetterFormatInt(getEffectTooltip(FEItemEffects.FE_STORE), levelStatGetter, Config.forgeEnergy2Durability.get())
+            ));
+        });
     }
 
     public static String getEffectDesc(ItemEffect effect) {

@@ -1,6 +1,6 @@
 package net.yiran.fot;
 
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 import net.yiran.fot.client.FEItemEffectBars;
 import net.yiran.fot.client.ItemRenderHandler;
 

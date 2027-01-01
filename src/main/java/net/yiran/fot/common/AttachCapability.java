@@ -1,31 +1,17 @@
 package net.yiran.fot.common;
 
-import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.yiran.fot.Config;
-import net.yiran.fot.FluxOfTetra;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import se.mickelus.tetra.items.modular.IModularItem;
 
 public class AttachCapability {
-    private static final ResourceLocation KEY = new ResourceLocation(FluxOfTetra.MODID, "fe");
-    private static final Object2BooleanOpenHashMap<Item> CACHE = new Object2BooleanOpenHashMap<>();
-
-    public static void attach(AttachCapabilitiesEvent<ItemStack> event) {
-        Item item = event.getObject().getItem();
-        if (item instanceof IModularItem && checkInCache(item)) {
-            event.addCapability(KEY, new TetraFEProvider(event.getObject()));
+    public static void attach(RegisterCapabilitiesEvent event) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof IModularItem) {
+                event.registerItem(Capabilities.EnergyStorage.ITEM, new TetraFEProvider(item), item);
+            }
         }
-    }
-
-    private static boolean checkInCache(Item item) {
-        if (!CACHE.containsKey(item)) {
-            String key = ForgeRegistries.ITEMS.getKey(item).toString();
-            CACHE.put(item, !Config.notEnergyItems.get().contains(key));
-        }
-        return CACHE.getBoolean(item);
     }
 }

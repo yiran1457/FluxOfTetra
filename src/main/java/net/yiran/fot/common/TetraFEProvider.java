@@ -1,38 +1,21 @@
 package net.yiran.fot.common;
 
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.yiran.fot.Config;
 
-public class TetraFEProvider implements ICapabilitySerializable<CompoundTag> {
-    private final LazyOptional<IEnergyStorage> lazyOptional;
-    private final TetraFEStore energyStorage;
+public class TetraFEProvider implements ICapabilityProvider<ItemStack, Void, IEnergyStorage> {
+    private final String key;
 
-    public TetraFEProvider(ItemStack stack) {
-        this.energyStorage = new TetraFEStore(stack);
-        this.lazyOptional = LazyOptional.of(() -> this.energyStorage);
+    public TetraFEProvider(Item item) {
+        this.key = BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
     @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction direction) {
-        if (capability == ForgeCapabilities.ENERGY) {
-            return this.lazyOptional.cast();
-        }
-        return LazyOptional.empty();
-    }
-
-    @Override
-    public CompoundTag serializeNBT() {
-        return energyStorage.serializeNBT();
-    }
-
-    @Override
-    public void deserializeNBT(CompoundTag tag) {
-        energyStorage.deserializeNBT(tag);
+    public IEnergyStorage getCapability(ItemStack stack, Void context) {
+        return Config.notEnergyItems.get().contains(this.key) ? null : new TetraFEStore(stack);
     }
 }

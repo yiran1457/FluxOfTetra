@@ -24,9 +24,11 @@ public class TooltipGetterFormatInt implements ITooltipGetter {
     }
 
     public String getTooltipBase(Player player, ItemStack itemStack) {
-        return this.absolute
-                ? I18n.get(this.localizationKey, ItemRenderHandler.formatInt((int) Math.abs(this.statGetter.getValue(player, itemStack))), extraArgs)
-                : I18n.get(this.localizationKey, ItemRenderHandler.formatInt((int) this.statGetter.getValue(player, itemStack)), extraArgs);
+        double value = this.statGetter.getValue(player, itemStack);
+        Object[] args = new Object[extraArgs.length + 1];
+        args[0] = ItemRenderHandler.formatInt((int) (this.absolute ? Math.abs(value) : value));
+        System.arraycopy(extraArgs, 0, args, 1, extraArgs.length);
+        return I18n.get(this.localizationKey, args);
     }
 
     public boolean hasExtendedTooltip(Player player, ItemStack itemStack) {

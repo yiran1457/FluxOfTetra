@@ -3,12 +3,12 @@ package net.yiran.fot.client;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.yiran.fot.common.TetraFEStore;
 import net.yiran.fot.util.FEUtil;
 import se.mickelus.tetra.items.modular.IModularItem;
@@ -26,7 +26,7 @@ public class ItemRenderHandler {
     }
 
     public static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
-        for (Item item : ForgeRegistries.ITEMS) {
+        for (Item item : BuiltInRegistries.ITEM) {
             if ((item instanceof IModularItem)) {
                 event.register(item, ItemRenderHandler::drawBar);
             }

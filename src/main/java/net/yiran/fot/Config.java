@@ -1,16 +1,16 @@
 package net.yiran.fot;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
 public class Config {
-    public static final ForgeConfigSpec SPEC;
-    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-    public static final ForgeConfigSpec.ConfigValue<Integer> forgeEnergy2Durability;
-    public static final ForgeConfigSpec.ConfigValue<Integer> maxReceive;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> notEnergyItems;
+    public static final ModConfigSpec SPEC;
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec.ConfigValue<Integer> forgeEnergy2Durability;
+    public static final ModConfigSpec.ConfigValue<Integer> maxReceive;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> notEnergyItems;
 
     static {
         forgeEnergy2Durability = BUILDER
@@ -23,7 +23,7 @@ public class Config {
                 .define("MaxReceive", 20000);
         notEnergyItems = BUILDER
                 .comment("不附加电力的物品id")
-                .defineList("NotEnergyItems", ObjectArrayList::new, o -> true);
+                .defineListAllowEmpty("NotEnergyItems", ObjectArrayList::new, () -> "", o -> true);
         SPEC = BUILDER.build();
     }
 }

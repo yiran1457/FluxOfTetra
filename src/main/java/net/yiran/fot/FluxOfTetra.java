@@ -1,14 +1,13 @@
 package net.yiran.fot;
 
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
 import net.yiran.fot.common.AttachCapability;
 import net.yiran.fot.common.DamageHook;
 
@@ -16,17 +15,15 @@ import net.yiran.fot.common.DamageHook;
 public class FluxOfTetra {
     public static final String MODID = "fluxoftetra";
 
-    @SuppressWarnings("removal")
-    public FluxOfTetra() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        IEventBus forgeBus = MinecraftForge.EVENT_BUS;
+    public FluxOfTetra(IEventBus modBus, ModContainer context) {
+        IEventBus forgeBus = NeoForge.EVENT_BUS;
         if (FMLEnvironment.dist == Dist.CLIENT) {
             FluxOfTetraClient.init(modBus, forgeBus);
         }
 
-        FMLJavaModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
-        forgeBus.addGenericListener(ItemStack.class, AttachCapability::attach);
+        modBus.addListener(AttachCapability::attach);
         forgeBus.addListener(EventPriority.LOWEST, DamageHook::onModularDamage);
     }
 }
