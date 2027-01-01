@@ -8,14 +8,16 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.yiran.fot.Config;
 
 public class TetraFEProvider implements ICapabilityProvider<ItemStack, Void, IEnergyStorage> {
+    private final boolean enabled;
     private final String key;
 
     public TetraFEProvider(Item item) {
         this.key = BuiltInRegistries.ITEM.getKey(item).toString();
+        this.enabled = !Config.notEnergyItems.get().contains(this.key);
     }
 
     @Override
     public IEnergyStorage getCapability(ItemStack stack, Void context) {
-        return Config.notEnergyItems.get().contains(this.key) ? null : new TetraFEStore(stack);
+        return enabled && !Config.notEnergyItems.get().contains(this.key) ? new TetraFEStore(stack) : null;
     }
 }

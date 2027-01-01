@@ -30,13 +30,13 @@ config="${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
     modId="mutil"
     type="required"
-    versionRange="[7.0.0,)"
+    versionRange="[7.0.1,)"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="tetra"
     type="required"
-    versionRange="[7.0.0,)"
+    versionRange="[7.0.0, 7.1.0)"
     ordering="AFTER"
     side="BOTH"

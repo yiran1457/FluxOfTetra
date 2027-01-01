@@ -2,6 +2,7 @@ plugins {
     id 'idea'
     id 'java-library'
     id 'maven-publish'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
     id 'net.neoforged.moddev' version '2.0.140'
 }
 
@@ -167,5 +168,48 @@ idea {
     module {
         downloadSources = true
         downloadJavadoc = true
+    }
+}
+
+// ---- CurseForge 发布 ----
+// token 从 ~/.gradle/gradle.properties 的 curseforge_api_key 读取，CI 走 CURSEFORGE_API_KEY 环境变量
+def cfToken = providers.gradleProperty("curseforge_api_key")
+        .orElse(providers.environmentVariable("CURSEFORGE_API_KEY"))
+
+tasks.register("checkPublishTokens") {
+    doLast {
+        println("curseforge=" + cfToken.map { v -> "***" + v.substring(Math.max(0, v.length() - 4)) }.getOrElse("<missing>"))
+    }
+}
+
+publishMods {
+    // 默认干跑，确认无误后临时改 false 真发
+    dryRun = true
+    file = tasks.named('jar').flatMap { it.archiveFile }
+    changelog = providers.gradleProperty("changelog").getOrElse("""- 移植至 Minecraft 1.21.1 NeoForge（Tetra 7.0.0）
+- 适配 1.21.1 数据组件与 NeoForge 能力系统
+- 收紧依赖版本范围并支持配置热更新""")
+    type = providers.gradleProperty("publish_type").map { it.toUpperCase() }.orElse("STABLE").map {
+        switch (it) {
+            case "STABLE": return me.modmuss50.mpp.ReleaseType.STABLE
+            case "BETA": return me.modmuss50.mpp.ReleaseType.BETA
+            case "ALPHA": return me.modmuss50.mpp.ReleaseType.ALPHA
+            default: throw new IllegalArgumentException("Unsupported publish_type: " + it)
+        }
+    }.get()
+    modLoaders.add("neoforge")
+    maxRetries = 3
+
+    curseforge {
+        projectId = "1406491"
+        projectSlug = "fluxoftetra"
+        accessToken = cfToken
+        minecraftVersions.add("1.21.1")
+        client = true
+        server = true
+        javaVersions.add(JavaVersion.VERSION_21)
+        changelogType = "markdown"
+        requires("tetra")
+        requires("mutil")
     }
 }
